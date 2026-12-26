@@ -5,18 +5,19 @@
 #sciBtn[aria-pressed="true"] { color: var(--md-sys-color-primary, #6750a4); }
 /* The keypad fills the remaining height and its rows share it equally,
    so keys are sized by available height (not by container width) and
-   the page never overflows, in either mode. The flex-grow ratio
-   (2 sci rows : 6 basic rows) keeps every row the same height when
-   scientific mode is toggled. */
-.keypad { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 0; }
-.sci-rows { flex: 0 1 0px; min-height: 0; overflow: hidden; transition: flex-grow .45s ease; }
-.keypad.scientific .sci-rows { flex-grow: 2; margin-bottom: 4px; }
-.sci-inner { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
-.basic-keys { flex: 1 1 0px; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 10px; transition: gap .45s ease; }
-.keypad.scientific .basic-keys { flex-grow: 6; gap: 4px 6px; }
+   the page never overflows, in either mode. Toggling scientific mode
+   animates the keypad's grid tracks (0fr/1fr -> 2fr/6fr) instead of
+   flex-grow/max-height, so the sci rows and the basic keys shrink and
+   grow in lockstep with a single, smooth transition. */
+.keypad { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-rows: 0fr 1fr; gap: 4px; transition: grid-template-rows .45s cubic-bezier(0.4, 0, 0.2, 1); }
+.keypad.scientific { grid-template-rows: 2fr 6fr; }
+.sci-rows { min-height: 0; overflow: hidden; }
+.sci-inner { height: 100%; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+.basic-keys { min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 10px; transition: gap .45s cubic-bezier(0.4, 0, 0.2, 1); }
+.keypad.scientific .basic-keys { gap: 4px 6px; }
 .key { display: flex; width: 100%; min-width: 0; height: 100%; min-height: 0; align-items: center; --md-sys-typescale-label-large-size: 20px; --md-sys-typescale-label-large-line-height: 24px; --md-button-border-radius: 9999px; }
 @media (prefers-reduced-motion: reduce) {
-  .sci-rows, .basic-keys { transition: none; }
+  .keypad, .basic-keys { transition: none; }
 }
 #historySheetBody { display: flex; flex-direction: column; }
 #historySheetBody md-list-item { overflow-wrap: anywhere; }
