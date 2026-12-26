@@ -1,5 +1,7 @@
 # Calculator
 
+**Version: 2.0.0**
+
 A modern, offline-capable **Material Design 3** calculator PWA — standard and
 scientific modes, equation solving, function graphing, history and
 seven-language localization, built with [Vite](https://vite.dev/) and
@@ -56,7 +58,7 @@ messages — are translated into:
 | `ru` | Русский |
 | `zh` | 中文 |
 
-Translations live in `src/i18n/*.json`; the runtime registry is `src/i18n.js`.
+Translations live in `translations/*.json`; the runtime registry is `src/i18n.js`.
 Language can be changed in **Settings** (persisted).
 
 ### Responsive layouts
@@ -77,7 +79,7 @@ Light / dark / system, applied through the M3 `applyTheme` color schemes
 | Build / dev server | Vite 8 |
 | UI components | `@francofantomius/material-components` (Lit-based M3 web components, granular subpath imports) |
 | PWA | `vite-plugin-pwa` (Workbox `generateSW`, `autoUpdate`) |
-| Fonts | Roboto + Material Symbols Outlined (Google Fonts) |
+| Fonts | Roboto 400/500/700 from Fontsource (`src/fonts.js`, bundled and precached for offline use); icons are local Material Symbols SVGs (`img/M3-icons/`, no Google Fonts) |
 | State | `localStorage` (`src/state.js`) |
 | Math | Custom shunting-yard parser (`src/math.js`) — no `eval` |
 
@@ -90,20 +92,44 @@ npm run build      # production build → dist/ (includes sw.js + manifest.webma
 npm run preview    # serve the production build locally
 ```
 
+## Deployment (GitHub Pages)
+
+`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub
+Pages on every push to `main` (and on `v*` tags / manual dispatch).
+No `base` changes are needed: the app is served from the domain root.
+
+One-time setup:
+
+1. Repository **Settings → Pages** → Source: **GitHub Actions**.
+2. Point a DNS `CNAME` record for the subdomain (e.g.
+   `calculator.francofantomius.com`) at `francofantomius.github.io`.
+   The workflow writes that domain as `dist/CNAME` on every deploy
+   (override it with the `PAGES_CUSTOM_DOMAIN` repository variable).
+3. Merge to `main` (or run the workflow manually) — the site is live
+   at the custom domain.
+
 ## Project layout
 
 ```
-index.html            entry point (fonts, PWA icon, <div id="app">)
-vite.config.js        Vite + PWA manifest (icons, localized names/descriptions)
+index.html            entry point (PWA icon, app shell markup)
+equations.html        equation solver / graph entry point
+settings.html         settings entry point
+vite.config.js        Vite + PWA manifest (icons, localized names/descriptions, shortcuts)
 src/
-  main.js             app shell, views: calculator / history / solver / graph / settings
+  main.js             calculator entry point, history sheet
+  equations-main.js   equations entry point
+  settings-main.js    settings entry point
   style.css           M3-token styling, responsive layouts, dark-mode fallbacks
   math.js             expression parser, evaluator, numeric solver, formatter
   state.js            localStorage: settings, history, memory
   i18n.js             language registry (LANGUAGES, setLanguage / getLanguage / t)
-  i18n/*.json         translations: en, it, es, fr, de, ru, zh
-public/               PWA icons (logo-192.png, logo-512.png)
-img/                  legacy icon set (referenced by the PWA manifest)
+  icons.js            local M3 SVG icons (replaces the Google Fonts icon font)
+  calculator/         calculator view
+  equations/          equation solver and graph view
+translations/         en, it, es, fr, de, ru, zh (checked with scripts/check-translations.js)
+img/                  PWA app icons, M3 icon SVGs (img/M3-icons/) and generated
+                      shortcut PNGs (img/shortcuts/)
+scripts/              icon download / shortcut-icon generation / translation check
 ```
 
 ## Expression syntax

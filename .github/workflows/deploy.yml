@@ -1,0 +1,66 @@
+# Builds the PWA and publishes dist/ to GitHub Pages.
+#
+# The app is served from the domain root (vite base '/', PWA
+# start_url/scope '/'), so it works both on the default
+# francofantomius.github.io/calculator/ project page and on a custom
+# domain such as calculator.francofantomius.com. The custom domain is
+# written as dist/CNAME before uploading; override it with the
+# PAGES_CUSTOM_DOMAIN repository variable if it changes.
+name: Deploy to GitHub Pages
+
+"on":
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Add Pages custom domain and .nojekyll
+        env:
+          CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN || 'calculator.francofantomius.com' }}
+        run: |
+          printf '%s\n' "$CUSTOM_DOMAIN" > dist/CNAME
+          touch dist/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -90,6 +90,10 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true, skipWaiting: true, runtimeCaching: [],
+        // Include Fontsource woff2 files in the precache (the default
+        // glob only covers js/css/html/svg/png/ico, so fonts would
+        // otherwise fall back to system fonts when offline).
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff,woff2,ttf,eot,otf}'],
         // Copied from ./img by the copyIcons plugin in closeBundle,
         // after Workbox's glob scan, so precache them explicitly.
         additionalManifestEntries: [
