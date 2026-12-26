@@ -45,5 +45,8 @@
  "reset": "Restablecer",
  "zoomIn": "Acercar",
  "zoomOut": "Alejar",
- "home": "Inicio"
+ "home": "Inicio",
+ "resetSettings": "Restablecer ajustes",
+ "settingsReset": "Ajustes restablecidos.",
+ "automatic": "Automático"
 }

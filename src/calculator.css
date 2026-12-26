@@ -2,6 +2,7 @@
 .display { width: 100%; background: var(--md-sys-color-surface-container, #f3edf7); border-radius: 16px; padding: 20px; min-height: 110px; margin-bottom: 24px; display: flex; flex-direction: column; justify-content: flex-end; }
 #displayExpr { font-size: 28px; overflow-wrap: anywhere; }
 .result { font-size: 20px; color: var(--md-sys-color-primary, #6750a4); min-height: 28px; text-align: right; }
+#sciBtn[aria-pressed="true"] { color: var(--md-sys-color-primary, #6750a4); }
 .keypad { width: 100%; margin-top: auto; display: flex; flex-direction: column; gap: 0; }
 .sci-rows { overflow: hidden; max-height: 0; margin-bottom: 0; transition: max-height .45s ease, margin-bottom .45s ease; }
 .keypad.scientific .sci-rows { max-height: 120px; margin-bottom: 4px; }

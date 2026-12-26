@@ -45,5 +45,8 @@
  "reset": "Reset",
  "zoomIn": "Zoom in",
  "zoomOut": "Zoom out",
- "home": "Home"
+ "home": "Home",
+ "resetSettings": "Reset settings",
+ "settingsReset": "Settings reset.",
+ "automatic": "Automatic"
 }

@@ -45,5 +45,8 @@
  "reset": "Zurücksetzen",
  "zoomIn": "Vergrößern",
  "zoomOut": "Verkleinern",
- "home": "Start"
+ "home": "Start",
+ "resetSettings": "Einstellungen zurücksetzen",
+ "settingsReset": "Einstellungen zurückgesetzt.",
+ "automatic": "Automatisch"
 }

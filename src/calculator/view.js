@@ -1,6 +1,6 @@
 import { evaluate, format, addParens } from '../math.js'
 import { t } from '../i18n.js'
-import { getHistory, addHistory } from '../state.js'
+import { getHistory, addHistory, saveState } from '../state.js'
 
 // 4-column keypad, 6 rows:
 //   %    ()   C    ⌫
@@ -136,6 +136,21 @@ function renderCalc(state) {
   document.getElementById('displayResult').textContent = state.result
 }
 
+// Flip the keypad between basic and scientific mode. Toggling only
+// flips classes, so the already-rendered sci rows animate in/out
+// without a re-render (see .keypad.scientific in calculator.css).
+function syncScientific(state, root) {
+  const keypad = root.querySelector('.keypad')
+  const on = !!state.scientific
+  keypad.classList.toggle('scientific', on)
+  keypad.classList.toggle('basic', !on)
+  const toggle = document.getElementById('sciBtn')
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', String(on))
+    toggle.setAttribute('aria-label', t('scientific'))
+  }
+}
+
 // Fill the static keypad markup from index.html (or rebuild it if
 // settings replaced <main>), wire the keys and sync the display.
 export function renderCalculator(main, state) {
@@ -158,6 +173,16 @@ export function renderCalculator(main, state) {
   const basic = root.querySelector('.basic-keys')
   if (!sci.childElementCount) sci.innerHTML = SCI_ROWS.flat().map(([label, key]) => keyButton([label, key], true)).join('')
   if (!basic.childElementCount) basic.innerHTML = ROWS.flat().map(([label, key]) => keyButton([label, key])).join('')
+  syncScientific(state, root)
+  const toggle = document.getElementById('sciBtn')
+  if (toggle && !toggle.dataset.wired) {
+    toggle.dataset.wired = '1'
+    toggle.addEventListener('click', () => {
+      state.scientific = !state.scientific
+      saveState({ scientific: state.scientific })
+      syncScientific(state, root)
+    })
+  }
   root.querySelectorAll('.key').forEach(b => {
     if (!b.dataset.wired) { b.dataset.wired = '1'; b.addEventListener('click', () => press(state, b.dataset.key)) }
   })

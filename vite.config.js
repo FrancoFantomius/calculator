@@ -68,6 +68,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         equations: 'equations.html',
+        settings: 'settings.html',
       },
     },
   },

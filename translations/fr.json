@@ -45,5 +45,8 @@
  "reset": "Réinitialiser",
  "zoomIn": "Zoomer",
  "zoomOut": "Dézoomer",
- "home": "Accueil"
+ "home": "Accueil",
+ "resetSettings": "Réinitialiser les paramètres",
+ "settingsReset": "Paramètres réinitialisés.",
+ "automatic": "Automatique"
 }

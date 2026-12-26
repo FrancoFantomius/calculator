@@ -4,16 +4,23 @@ import { loadState, saveState } from './state.js'
 
 export { setLanguage, getLanguage, t, LANGUAGES, saveState }
 
+export function resolveBrowserLanguage() {
+  const code = navigator.language?.split('-')[0]?.toLowerCase()
+  return LANGUAGES.some(l => l.code === code) ? code : 'en'
+}
+
 export function createState() {
   const settings = loadState()
+  const pref = settings.language ?? 'auto'
+  const langPref = pref === 'auto' || LANGUAGES.some(l => l.code === pref) ? pref : 'en'
   const state = {
-    view: 'calc', expr: '', result: '', angle: settings.angle ?? 'deg',
+    view: 'calc', expr: '', result: '', scientific: settings.scientific ?? false, angle: settings.angle ?? 'deg',
     theme: settings.theme ?? 'system',
-    lang: settings.language ?? navigator.language?.split('-')[0] ?? 'en',
-    maxHistory: settings.maxHistory ?? 100,
+    langPref,
+    lang: langPref === 'auto' ? resolveBrowserLanguage() : langPref,
+    maxHistory: settings.maxHistory ?? 70,
     equation: settings.equation ?? settings.graphExpr ?? 'x^2 - 4 = 0',
   }
-  if (!LANGUAGES.some(l => l.code === state.lang)) state.lang = 'en'
   setLanguage(state.lang)
   return state
 }
@@ -34,13 +41,12 @@ export function applyThemeMode(state) {
 const NAV = [
   ['calc', 'calculate', 'calculator', '/index.html'],
   ['equations', 'functions', 'equations', '/equations.html'],
-  ['settings', 'settings', 'settings', null],
+  ['settings', 'settings', 'settings', '/settings.html'],
 ]
 
 // Build the shell from the static markup in the HTML page: set the top-bar
 // title, localised nav labels and active state, and wire theme/nav clicks.
-// `renderPage` re-renders the current page's view in <main>; `renderSettings`
-// replaces it with the shared settings view.
+// `renderPage` re-renders the current page's view in <main>.
 export function initShell(state, renderPage) {
   const main = document.getElementById('main')
   const snackbar = document.getElementById('snackbar')
@@ -65,38 +71,6 @@ export function initShell(state, renderPage) {
     const bar = document.querySelector('md-top-app-bar')
     if (bar) bar.title = t(value === 'calc' ? 'calculator' : value)
   }
-  function renderSettings() {
-    main.innerHTML = `
-  <div class="page">
-    <h2>${t('settings')}</h2>
-    <label class="field"><span>${t('language')}</span>
-      <select id="langSel">${LANGUAGES.map(l => `<option value="${l.code}" ${l.code === state.lang ? 'selected' : ''}>${l.label}</option>`).join('')}</select>
-    </label>
-    <label class="field"><span>${t('theme')}</span>
-      <select id="themeSel">
-        <option value="system" ${state.theme === 'system' ? 'selected' : ''}>${t('system')}</option>
-        <option value="light" ${state.theme === 'light' ? 'selected' : ''}>${t('light')}</option>
-        <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>${t('dark')}</option>
-      </select>
-    </label>
-    <label class="field"><span>${t('angleMode')}</span>
-      <select id="angleSel">
-        <option value="deg" ${state.angle === 'deg' ? 'selected' : ''}>${t('degrees')}</option>
-        <option value="rad" ${state.angle === 'rad' ? 'selected' : ''}>${t('radians')}</option>
-      </select>
-    </label>
-    <label class="field"><span>${t('maxHistory')}</span>
-      <input type="number" id="maxHist" value="${state.maxHistory}" min="1" max="500">
-    </label>
-    <md-button id="clearAllBtn" variant="outlined">${t('clearAll')}</md-button>
-  </div>`
-    document.getElementById('langSel').addEventListener('change', e => { state.lang = e.target.value; setLanguage(state.lang); saveState({ language: state.lang }); renderSettings() })
-    document.getElementById('themeSel').addEventListener('change', e => { state.theme = e.target.value; saveState({ theme: state.theme }); applyThemeMode(state) })
-    document.getElementById('angleSel').addEventListener('change', e => { state.angle = e.target.value; saveState({ angle: state.angle }) })
-    document.getElementById('maxHist').addEventListener('change', e => { state.maxHistory = +e.target.value || 100; saveState({ maxHistory: state.maxHistory }) })
-    document.getElementById('clearAllBtn').addEventListener('click', () => confirmDialog(t('clearAll'), () => { localStorage.clear(); notify(t('dataCleared')); location.reload() }))
-  }
-
   // Localise nav labels (icons and values are static in the HTML).
   document.querySelectorAll('md-navigation-rail-item, md-navigation-bar-item').forEach(el => {
     const entry = NAV.find(([v]) => v === el.getAttribute('value'))
@@ -111,11 +85,10 @@ export function initShell(state, renderPage) {
     el.addEventListener('click', () => {
       const entry = NAV.find(([v]) => v === el.getAttribute('value'))
       if (!entry) return
-      if (entry[0] === 'settings') { setActive('settings'); renderSettings() }
-      else if (entry[3] && location.pathname !== entry[3]) location.assign(entry[3])
+      if (entry[3] && location.pathname !== entry[3]) location.assign(entry[3])
       else { setActive(entry[0]); renderPage() }
     }))
 
   applyThemeMode(state)
-  return { main, notify, confirmDialog, setActive, renderSettings }
+  return { main, notify, confirmDialog, setActive }
 }
