@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "icons": "node scripts/download-m3-icons.js",
+    "icons:shortcuts": "node scripts/generate-shortcut-icons.js",
     "check:i18n": "node scripts/check-translations.js",
-    "build": "node scripts/download-m3-icons.js && vite build",
+    "build": "node scripts/download-m3-icons.js && node scripts/generate-shortcut-icons.js && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^8.0.0",
     "vite-plugin-pwa": "^2.0.0"
   }
