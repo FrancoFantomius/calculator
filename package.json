@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "icons": "node scripts/download-m3-icons.js",
+    "check:i18n": "node scripts/check-translations.js",
+    "build": "node scripts/download-m3-icons.js && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@francofantomius/material-components": "^1.4.1"
+    "@francofantomius/material-components": "^1.4.1",
+    "lit": "^3.3.3"
   },
   "devDependencies": {
     "vite": "^8.0.0",

@@ -1,3 +1,4 @@
+import './icons.js' // local M3 icon SVGs instead of the Google Fonts icon font
 import './style.css'
 import './calculator.css'
 import '@francofantomius/material-components/top-app-bar'

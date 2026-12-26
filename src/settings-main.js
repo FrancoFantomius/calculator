@@ -1,3 +1,4 @@
+import './icons.js' // local M3 icon SVGs instead of the Google Fonts icon font
 import './style.css'
 import './settings.css'
 import '@francofantomius/material-components/navigation-bar'

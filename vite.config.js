@@ -1,7 +1,15 @@
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { cp, mkdir } from 'node:fs/promises'
+import { cp, mkdir, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+
+// Local M3 icon SVGs (img/M3-icons/, via `npm run icons`) are precached
+// so icons work offline like the app icons; they are copied in closeBundle
+// (after Workbox's glob scan), hence the explicit entries below.
+const m3Icons = existsSync(resolve(process.cwd(), 'img/M3-icons'))
+  ? (await readdir(resolve(process.cwd(), 'img/M3-icons'))).filter(f => f.endsWith('.svg')).sort()
+  : []
 
 // Icons live in ./img (served from the project root in dev) but Vite
 // does not copy them into dist/ on build, so copy them explicitly.
@@ -13,6 +21,12 @@ function copyIcons() {
       await mkdir(out, { recursive: true })
       for (const name of ['icon.svg', 'icon_x48.png', 'icon_x72.png', 'icon_x96.png', 'icon_x128.png', 'icon_x192.png', 'icon_x384.png', 'icon_x512.png']) {
         await cp(resolve(process.cwd(), 'img', name), resolve(out, name))
+      }
+      if (m3Icons.length) {
+        await mkdir(resolve(out, 'M3-icons'), { recursive: true })
+        for (const name of m3Icons) {
+          await cp(resolve(process.cwd(), 'img', 'M3-icons', name), resolve(out, 'M3-icons', name))
+        }
       }
     },
   }
@@ -50,6 +64,7 @@ export default defineConfig({
         // Copied from ./img by the copyIcons plugin in closeBundle,
         // after Workbox's glob scan, so precache them explicitly.
         additionalManifestEntries: [
+          ...m3Icons.map(name => ({ url: `/img/M3-icons/${name}`, revision: null })),
           { url: '/img/icon.svg', revision: null },
           { url: '/img/icon_x48.png', revision: null },
           { url: '/img/icon_x72.png', revision: null },

@@ -50,6 +50,17 @@ for (const file of collectFiles(root)) {
     }
   });
 }
+
+// Icons rendered internally by material-components (dialog close, menu
+// checkmarks, ...): scan the library's dist chunks for literal
+// <md-icon name="..."> usages, like ../maps does.
+const mcDir = path.join(root, 'node_modules', '@francofantomius', 'material-components', 'dist', 'chunks');
+if (fs.existsSync(mcDir)) {
+  for (const file of fs.readdirSync(mcDir).filter(f => f.endsWith('.js'))) {
+    const text = fs.readFileSync(path.join(mcDir, file), 'utf-8');
+    for (const [, name] of text.matchAll(/<md-icon\s[^>]*\bname=["']([a-z][a-z0-9_]*)["']/g)) needed.add(name);
+  }
+}
 const icons = [...needed].sort();
 console.log(`[icons] found ${icons.length} icon(s) in use: ${icons.join(', ')}`);
 
