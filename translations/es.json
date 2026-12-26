@@ -2,8 +2,7 @@
  "appName": "Calculadora",
  "calculator": "Calculadora",
  "history": "Historial",
- "solver": "Solucionador de ecuaciones",
- "graph": "Gráfica",
+ "equations": "Ecuaciones",
  "settings": "Ajustes",
  "degrees": "Grados",
  "radians": "Radianes",
@@ -41,5 +40,10 @@
  "memoryAdd": "Añadir a la memoria",
  "enterEquation": "Introduce una ecuación con x y =",
  "enterFunction": "Introduce una función de x",
- "maxHistory": "Máximo de entradas en el historial"
+ "maxHistory": "Máximo de entradas en el historial",
+ "scientific": "Científica",
+ "reset": "Restablecer",
+ "zoomIn": "Acercar",
+ "zoomOut": "Alejar",
+ "home": "Inicio"
 }

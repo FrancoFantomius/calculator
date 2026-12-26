@@ -1,11 +1,29 @@
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { cp, mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+// Icons live in ./img (served from the project root in dev) but Vite
+// does not copy them into dist/ on build, so copy them explicitly.
+function copyIcons() {
+  return {
+    name: 'copy-icons',
+    async closeBundle() {
+      const out = resolve(process.cwd(), 'dist/img')
+      await mkdir(out, { recursive: true })
+      for (const name of ['icon.svg', 'icon_x48.png', 'icon_x72.png', 'icon_x96.png', 'icon_x128.png', 'icon_x192.png', 'icon_x384.png', 'icon_x512.png']) {
+        await cp(resolve(process.cwd(), 'img', name), resolve(out, name))
+      }
+    },
+  }
+}
 
 const names = { en: 'Calculator', es: 'Calculadora', fr: 'Calculatrice', de: 'Taschenrechner', ru: 'Калькулятор', zh: '计算器', it: 'Calcolatrice' }
 const descs = { en: 'A modern, offline-capable calculator', es: 'Una calculadora moderna, disponible sin conexión', fr: 'Une calculatrice moderne, utilisable hors ligne', de: 'Ein moderner Taschenrechner für offline', ru: 'Современный офлайн-калькулятор', zh: '一个现代离线计算器', it: 'Una calcolatrice moderna e funzionale' }
 
 export default defineConfig({
   plugins: [
+    copyIcons(),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
@@ -16,20 +34,42 @@ export default defineConfig({
         start_url: '/', scope: '/', display: 'standalone',
         background_color: '#6750a4', theme_color: '#6750a4',
         icons: [
-          { src: '/logo-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: '/logo-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-          { src: '/img/calculator_x48.png', sizes: '48x48', type: 'image/png' },
-          { src: '/img/calculator_x72.png', sizes: '72x72', type: 'image/png' },
-          { src: '/img/calculator_x96.png', sizes: '96x96', type: 'image/png' },
-          { src: '/img/calculator_x128.png', sizes: '128x128', type: 'image/png' },
-          { src: '/img/calculator_x384.png', sizes: '384x384', type: 'image/png' },
-          { src: '/img/calculator_x512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/img/icon_x192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: '/img/icon_x512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: '/img/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: '/img/icon_x48.png', sizes: '48x48', type: 'image/png' },
+          { src: '/img/icon_x72.png', sizes: '72x72', type: 'image/png' },
+          { src: '/img/icon_x96.png', sizes: '96x96', type: 'image/png' },
+          { src: '/img/icon_x128.png', sizes: '128x128', type: 'image/png' },
+          { src: '/img/icon_x384.png', sizes: '384x384', type: 'image/png' },
         ],
         categories: ['utilities', 'productivity'],
       },
-      workbox: { clientsClaim: true, skipWaiting: true, runtimeCaching: [] },
+      workbox: {
+        clientsClaim: true, skipWaiting: true, runtimeCaching: [],
+        // Copied from ./img by the copyIcons plugin in closeBundle,
+        // after Workbox's glob scan, so precache them explicitly.
+        additionalManifestEntries: [
+          { url: '/img/icon.svg', revision: null },
+          { url: '/img/icon_x48.png', revision: null },
+          { url: '/img/icon_x72.png', revision: null },
+          { url: '/img/icon_x96.png', revision: null },
+          { url: '/img/icon_x128.png', revision: null },
+          { url: '/img/icon_x192.png', revision: null },
+          { url: '/img/icon_x384.png', revision: null },
+          { url: '/img/icon_x512.png', revision: null },
+        ],
+      },
       devOptions: { enabled: false },
     }),
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        equations: 'equations.html',
+      },
+    },
+  },
   server: { port: 5173 },
 })

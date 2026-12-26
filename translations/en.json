@@ -2,8 +2,7 @@
  "appName": "Calculator",
  "calculator": "Calculator",
  "history": "History",
- "solver": "Equation solver",
- "graph": "Graph",
+ "equations": "Equations",
  "settings": "Settings",
  "degrees": "Degrees",
  "radians": "Radians",
@@ -41,5 +40,10 @@
  "memoryAdd": "Add to memory",
  "enterEquation": "Enter an equation containing x and =",
  "enterFunction": "Enter a function of x",
- "maxHistory": "Maximum history entries"
+ "maxHistory": "Maximum history entries",
+ "scientific": "Scientific",
+ "reset": "Reset",
+ "zoomIn": "Zoom in",
+ "zoomOut": "Zoom out",
+ "home": "Home"
 }

@@ -1,10 +1,10 @@
-import en from './i18n/en.json'
-import it from './i18n/it.json'
-import es from './i18n/es.json'
-import fr from './i18n/fr.json'
-import de from './i18n/de.json'
-import ru from './i18n/ru.json'
-import zh from './i18n/zh.json'
+import en from '../translations/en.json'
+import it from '../translations/it.json'
+import es from '../translations/es.json'
+import fr from '../translations/fr.json'
+import de from '../translations/de.json'
+import ru from '../translations/ru.json'
+import zh from '../translations/zh.json'
 
 export const LANGUAGES = [
   { code: 'en', label: 'English' }, { code: 'it', label: 'Italiano' },

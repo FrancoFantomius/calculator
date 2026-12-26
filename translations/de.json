@@ -2,8 +2,7 @@
  "appName": "Taschenrechner",
  "calculator": "Taschenrechner",
  "history": "Verlauf",
- "solver": "Gleichungslöser",
- "graph": "Diagramm",
+ "equations": "Gleichungen",
  "settings": "Einstellungen",
  "degrees": "Grad",
  "radians": "Bogenmaß",
@@ -41,5 +40,10 @@
  "memoryAdd": "Zum Speicher hinzufügen",
  "enterEquation": "Geben Sie eine Gleichung mit x und = ein",
  "enterFunction": "Geben Sie eine Funktion von x ein",
- "maxHistory": "Maximale Verlaufseinträge"
+ "maxHistory": "Maximale Verlaufseinträge",
+ "scientific": "Wissenschaftlich",
+ "reset": "Zurücksetzen",
+ "zoomIn": "Vergrößern",
+ "zoomOut": "Verkleinern",
+ "home": "Start"
 }

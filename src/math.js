@@ -1,10 +1,11 @@
 // Expression evaluator: shunting-yard, supports + - * / % ^, unary minus,
-// sin/cos/tan/asin/acos/atan, sinh/cosh/tanh, sqrt, log, ln, abs, pi, e, x.
+// sin/cos/tan/asin/acos/atan, sinh/cosh/tanh, sqrt, log, ln, abs, pi, e, x, y.
 // DEG/RAD conversion applied to inverse trig as well (input angle conversion).
 const FUNCS = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+  exp: Math.exp,
   sqrt: Math.sqrt, log: (v) => Math.log10(v), ln: Math.log, abs: Math.abs,
 }
 const PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 2, '^': 3, 'u-': 4 }
@@ -34,7 +35,7 @@ function tokenize(expr, angle) {
       const word = expr.slice(i, j).toLowerCase()
       if (word === 'pi') tokens.push({ type: 'num', value: Math.PI })
       else if (word === 'e') tokens.push({ type: 'num', value: Math.E })
-      else if (word === 'x') tokens.push({ type: 'var', value: 'x' })
+      else if (word === 'x' || word === 'y') tokens.push({ type: 'var', value: word })
       else if (FUNCS[word]) pushFn(word)
       else throw new Error('unknown identifier: ' + word)
       i = j; continue
@@ -45,13 +46,47 @@ function tokenize(expr, angle) {
   return tokens
 }
 
-export function evaluate(expr, { angle = 'deg', x = 0 } = {}) {
+// Insert parentheses into `expr` based on its structure:
+//  - unclosed '(' and a complete value at the end -> close one level: ') '
+//  - after an operator, '(' or a function name, or on empty input -> '('
+//  - otherwise wrap the trailing value (number, constant/var, or a
+//    parenthesized group) in parentheses: '2+3' -> '2+(3)', '2+pi' -> '2+(pi)'
+// This is the behaviour of the () key, replacing the old CE key.
+export function addParens(expr) {
+  if (!expr) return '('
+  const last = expr.at(-1)
+  let depth = 0
+  for (const c of expr) depth += c === '(' ? 1 : c === ')' ? -1 : 0
+  if (depth < 0) return expr // already unbalanced: leave it for the user to fix
+  if (depth > 0 && /[0-9.)]/.test(last)) return expr + ')'
+  if (/[+\-*/%^,(]/.test(last)) return expr + '('
+  const id = expr.match(/([a-zA-Z]+)$/)?.[1]
+  if (id) {
+    if (Object.hasOwn(FUNCS, id.toLowerCase())) return expr + '('
+    if (['pi', 'e', 'x', 'y'].includes(id.toLowerCase())) return expr.slice(0, -id.length) + `(${id})`
+  }
+  if (/[0-9.]/.test(last)) {
+    let i = expr.length - 1
+    while (i >= 0 && /[0-9.]/.test(expr[i])) i--
+    return expr.slice(0, i + 1) + `(${expr.slice(i + 1)})`
+  }
+  if (last === ')') { // wrap the trailing parenthesized group
+    let d = 0
+    for (let i = expr.length - 1; i >= 0; i--) {
+      if (expr[i] === ')') d++; else if (expr[i] === '(') d--
+      if (d === 0) return expr.slice(0, i) + `(${expr.slice(i)})`
+    }
+  }
+  return expr + '('
+}
+
+export function evaluate(expr, { angle = 'deg', x = 0, y = 0 } = {}) {
   const tokens = tokenize(expr, angle)
   const output = [], ops = []
   let prev = null // previous token type for unary minus detection
   for (const t of tokens) {
     if (t.type === 'num' || t.type === 'var') {
-      output.push(t.type === 'var' ? { type: 'num', value: x } : t)
+      output.push(t.type === 'var' ? { type: 'num', value: t.value === 'x' ? x : y } : t)
     } else if (t.type === 'fn') {
       ops.push(t)
     } else if (t.type === 'op') {
@@ -105,34 +140,6 @@ export function format(n) {
   const abs = Math.abs(n)
   if (abs >= 1e12 || abs < 1e-9) return n.toExponential(6).replace(/\.0+e/, 'e')
   return String(parseFloat(n.toPrecision(12)))
-}
-
-// Solve f(x) = 0 numerically: scan for sign changes, bisect, Newton polish.
-// Also handles a=b style equations by evaluating left-right.
-export function solveEquation(eq, { angle = 'deg', range = [-10, 10], samples = 2000 } = {}) {
-  const [left, right] = eq.split('=')
-  if (!left || !right || eq.indexOf('=', eq.indexOf('=') + 1) !== -1) throw new Error('expected one =')
-  const f = (x) => evaluate(left, { angle, x }) - evaluate(right, { angle, x })
-  const roots = []
-  let prevX = range[0], prevY
-  try { prevY = f(prevX) } catch { prevY = NaN }
-  for (let i = 1; i <= samples; i++) {
-    const x = range[0] + (range[1] - range[0]) * i / samples
-    let y; try { y = f(x) } catch { y = NaN }
-    if (Number.isFinite(y) && Number.isFinite(prevY) && y === 0) roots.push(x)
-    if (Number.isFinite(y) && Number.isFinite(prevY) && y * prevY < 0) {
-      let a = prevX, b = x, fa = prevY
-      for (let k = 0; k < 60; k++) {
-        const m = (a + b) / 2, fm = f(m)
-        if (fa * fm <= 0) b = m; else { a = m; fa = fm }
-      }
-      roots.push((a + b) / 2)
-    }
-    prevX = x; prevY = y
-  }
-  // Deduplicate within 1e-6
-  roots.sort((a, b) => a - b)
-  return roots.filter((r, i) => i === 0 || Math.abs(r - roots[i - 1]) > 1e-6)
 }
 
 export function makeFunction(expr, angle = 'deg') {

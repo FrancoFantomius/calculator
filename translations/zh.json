@@ -2,8 +2,7 @@
  "appName": "计算器",
  "calculator": "计算器",
  "history": "历史记录",
- "solver": "方程求解器",
- "graph": "函数图",
+ "equations": "方程",
  "settings": "设置",
  "degrees": "角度",
  "radians": "弧度",
@@ -41,5 +40,10 @@
  "memoryAdd": "存入内存",
  "enterEquation": "输入包含 x 和 = 的方程",
  "enterFunction": "输入 x 的函数",
- "maxHistory": "历史记录最大条数"
+ "maxHistory": "历史记录最大条数",
+ "scientific": "科学",
+ "reset": "重置",
+ "zoomIn": "放大",
+ "zoomOut": "缩小",
+ "home": "主页"
 }
