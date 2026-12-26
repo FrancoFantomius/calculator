@@ -1,0 +1,62 @@
+.settings-page {
+  max-width: 720px;
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.settings-title {
+  margin: 0;
+  text-align: left;
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.setting-label {
+  text-align: left;
+}
+.settings-page md-segmented-button-set,
+.settings-page md-menu {
+  align-self: center;
+}
+.setting-label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.settings-page md-segmented-button-set {
+  width: fit-content;
+  max-width: 100%;
+}
+.settings-page md-slider {
+  width: 100%;
+}
+.setting:has(> md-slider) {
+  gap: 20px;
+}
+.settings-page .field select {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant, #d0c3d5);
+  background: var(--md-sys-color-surface, #fef7ff);
+  color: inherit;
+  font: inherit;
+}
+[data-theme='dark'] .settings-page .field select {
+  background: #211f26;
+  border-color: #938f99;
+  color: #e6e0e9;
+}
+.settings-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}

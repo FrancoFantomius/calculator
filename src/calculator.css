@@ -1,0 +1,26 @@
+.calc { flex: 1; min-height: 0; width: 100%; max-width: 560px; margin-inline: auto; display: flex; flex-direction: column; }
+.display { width: 100%; background: var(--md-sys-color-surface-container, #f3edf7); border-radius: 16px; padding: 20px; min-height: 110px; margin-bottom: 24px; display: flex; flex-direction: column; justify-content: flex-end; }
+#displayExpr { font-size: 28px; overflow-wrap: anywhere; }
+.result { font-size: 20px; color: var(--md-sys-color-primary, #6750a4); min-height: 28px; text-align: right; }
+#sciBtn[aria-pressed="true"] { color: var(--md-sys-color-primary, #6750a4); }
+/* The keypad fills the remaining height and its rows share it equally,
+   so keys are sized by available height (not by container width) and
+   the page never overflows, in either mode. Toggling scientific mode
+   animates the keypad's grid tracks (0fr/1fr -> 2fr/6fr) instead of
+   flex-grow/max-height, so the sci rows and the basic keys shrink and
+   grow in lockstep with a single, smooth transition. */
+.keypad { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-rows: 0fr 1fr; gap: 4px; transition: grid-template-rows .45s cubic-bezier(0.4, 0, 0.2, 1); }
+.keypad.scientific { grid-template-rows: 2fr 6fr; }
+.sci-rows { min-height: 0; overflow: hidden; }
+.sci-inner { height: 100%; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+.basic-keys { min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 10px; transition: gap .45s cubic-bezier(0.4, 0, 0.2, 1); }
+.keypad.scientific .basic-keys { gap: 4px 6px; }
+.key { display: flex; width: 100%; min-width: 0; height: 100%; min-height: 0; align-items: center; --md-sys-typescale-label-large-size: 20px; --md-sys-typescale-label-large-line-height: 24px; --md-button-border-radius: 9999px; }
+@media (prefers-reduced-motion: reduce) {
+  .keypad, .basic-keys { transition: none; }
+}
+#historySheetBody { display: flex; flex-direction: column; }
+#historySheetBody md-list-item { overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .calc { max-width: 680px; }
+}

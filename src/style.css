@@ -1,0 +1,29 @@
+:root { --pad: 16px; color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Roboto, system-ui, sans-serif; background: var(--md-sys-color-surface, #fef7ff); color: var(--md-sys-color-on-surface, #1d1b20); }
+.shell { display: flex; min-height: calc(100dvh - 64px); }
+/* Calculator view only: bound the shell to the viewport height so the
+   keypad (flex: 1, min-height: 0) can shrink to fit instead of pushing
+   the page into a scrollbar. Other views keep natural scrolling. */
+.shell:has(main > .calc) { height: calc(100dvh - 64px); overflow: hidden; }
+main:has(> .calc) { min-height: 0; }
+.rail { display: none; }
+.bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; }
+main { flex: 1; display: flex; flex-direction: column; padding: var(--pad); padding-bottom: 96px; max-width: 1200px; margin-inline: auto; width: 100%; }
+.net { font-size: 12px; opacity: .7; }
+.empty { opacity: .7; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.page { max-width: 720px; margin: auto; display: flex; flex-direction: column; gap: 16px; }
+.field, .switch-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.field select, .field input { padding: 10px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant, #d0c3d5); background: var(--md-sys-color-surface, #fef7ff); color: inherit; font: inherit; }
+[data-theme='dark'] body { background: #141218; color: #e6e0e9; }
+[data-theme='dark'] .field select, [data-theme='dark'] .field input {
+  background: #211f26; border-color: #938f99; color: #e6e0e9;
+}
+[data-theme='dark'] .empty { color: #cac4d0; }
+@media (min-width: 900px) {
+  .rail { display: flex; position: sticky; top: 64px; height: calc(100vh - 64px); flex-direction: column; align-items: center; padding-top: 16px; }
+  .bar { display: none; }
+  main { padding-bottom: 32px; }
+}
